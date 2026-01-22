@@ -1,0 +1,12 @@
+NON-DISCLOSURE AGREEMENT (NDA)
+
+This Non-Disclosure Agreement is entered into by and between Rogue Corp ("Disclosing Party") and Beta Ltd ("Receiving Party").
+
+1. DEFINITION OF CONFIDENTIAL INFORMATION
+Confidential Information includes all data, materials, products, technology, computer programs, specifications, manuals, business plans, software, marketing plans, financial information, and other information disclosed or submitted, orally, in writing, or by any other media.
+
+2. OBLIGATIONS
+The Receiving Party shall hold and maintain the Confidential Information in strictest confidence for the sole and exclusive benefit of the Disclosing Party.
+
+3. TERM
+The obligations of this Agreement shall survive for a period of five (5) years from the date of disclosure.
