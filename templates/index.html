@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ralph - Legal Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">&#9878;</span>
+                <h1>Ralph</h1>
+            </div>
+            <p class="subtitle">Legal Document Assistant</p>
+        </header>
+
+        <div class="chat-container" id="chat">
+            <div class="message assistant">
+                <div class="message-content">
+                    Welcome! I can help you search through your legal documents. Ask me anything about your contracts and agreements.
+                </div>
+            </div>
+        </div>
+
+        <form class="input-area" id="queryForm">
+            <input
+                type="text"
+                id="queryInput"
+                placeholder="Ask a legal question..."
+                autocomplete="off"
+                autofocus
+            >
+            <button type="submit" id="sendBtn">Send</button>
+        </form>
+
+        <div class="footer" id="docInfo"></div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
