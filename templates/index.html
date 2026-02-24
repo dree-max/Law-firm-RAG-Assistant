@@ -16,10 +16,28 @@
             <p class="subtitle">Legal Document Assistant</p>
         </header>
 
+        <div class="toolbar">
+            <button class="toolbar-btn" id="uploadBtn" title="Upload Document">
+                &#128206; Upload Document
+            </button>
+            <button class="toolbar-btn" id="docsBtn" title="View Documents">
+                &#128196; Documents
+            </button>
+            <input type="file" id="fileInput" accept=".txt" hidden>
+        </div>
+
+        <div class="documents-panel" id="docsPanel" style="display:none;">
+            <div class="panel-header">
+                <span>Loaded Documents</span>
+                <button class="close-btn" id="closeDocs">&times;</button>
+            </div>
+            <div id="docsList"></div>
+        </div>
+
         <div class="chat-container" id="chat">
             <div class="message assistant">
                 <div class="message-content">
-                    Welcome! I can help you search through your legal documents. Ask me anything about your contracts and agreements.
+                    Welcome! Upload your legal documents and I can summarize them or answer questions about their contents.
                 </div>
             </div>
         </div>
@@ -28,7 +46,7 @@
             <input
                 type="text"
                 id="queryInput"
-                placeholder="Ask a legal question..."
+                placeholder="Ask a question about your documents..."
                 autocomplete="off"
                 autofocus
             >
