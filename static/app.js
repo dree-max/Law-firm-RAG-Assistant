@@ -1,19 +1,25 @@
-const chat = document.getElementById("chat");
-const form = document.getElementById("queryForm");
-const input = document.getElementById("queryInput");
-const sendBtn = document.getElementById("sendBtn");
-const docInfo = document.getElementById("docInfo");
-const uploadBtn = document.getElementById("uploadBtn");
-const fileInput = document.getElementById("fileInput");
-const docsBtn = document.getElementById("docsBtn");
-const docsPanel = document.getElementById("docsPanel");
-const docsList = document.getElementById("docsList");
-const closeDocs = document.getElementById("closeDocs");
+var chat = document.getElementById("chat");
+var form = document.getElementById("queryForm");
+var input = document.getElementById("queryInput");
+var sendBtn = document.getElementById("sendBtn");
+var docInfo = document.getElementById("docInfo");
+var uploadBtn = document.getElementById("uploadBtn");
+var fileInput = document.getElementById("fileInput");
+var docsBtn = document.getElementById("docsBtn");
+var docsPanel = document.getElementById("docsPanel");
+var docsList = document.getElementById("docsList");
+var closeDocs = document.getElementById("closeDocs");
+var newChatBtn = document.getElementById("newChatBtn");
+var conversationList = document.getElementById("conversationList");
+var menuBtn = document.getElementById("menuBtn");
+var sidebar = document.getElementById("sidebar");
+
+var currentConversationId = null;
 
 function addMessage(text, role) {
-    const div = document.createElement("div");
+    var div = document.createElement("div");
     div.className = "message " + role;
-    const content = document.createElement("div");
+    var content = document.createElement("div");
     content.className = "message-content";
     content.textContent = text;
     div.appendChild(content);
@@ -22,10 +28,10 @@ function addMessage(text, role) {
 }
 
 function addTypingIndicator() {
-    const div = document.createElement("div");
+    var div = document.createElement("div");
     div.className = "message assistant";
     div.id = "typing";
-    const indicator = document.createElement("div");
+    var indicator = document.createElement("div");
     indicator.className = "typing-indicator";
     indicator.innerHTML = "<span></span><span></span><span></span>";
     div.appendChild(indicator);
@@ -34,19 +40,20 @@ function addTypingIndicator() {
 }
 
 function removeTypingIndicator() {
-    const el = document.getElementById("typing");
+    var el = document.getElementById("typing");
     if (el) el.remove();
+}
+
+function clearChat() {
+    chat.innerHTML = "";
+    addMessage("Welcome! Upload your legal documents (.txt, .pdf, or .docx) and I can summarize them or answer questions about their contents.", "assistant");
 }
 
 function refreshDocInfo() {
     fetch("/api/documents")
         .then(function (r) { return r.json(); })
         .then(function (data) {
-            docInfo.textContent =
-                data.documents.length +
-                " document(s) loaded \u00B7 " +
-                data.chunk_count +
-                " searchable chunks";
+            docInfo.textContent = data.documents.length + " document(s) loaded \u00B7 " + data.chunk_count + " searchable chunks";
         })
         .catch(function () {});
 }
@@ -63,18 +70,13 @@ function loadDocsList() {
             data.documents.forEach(function (name) {
                 var item = document.createElement("div");
                 item.className = "doc-item";
-
                 var nameSpan = document.createElement("span");
                 nameSpan.className = "doc-name";
                 nameSpan.textContent = name;
-
                 var btn = document.createElement("button");
                 btn.className = "summarize-btn";
                 btn.textContent = "Summarize";
-                btn.addEventListener("click", function () {
-                    summarizeDoc(name);
-                });
-
+                btn.addEventListener("click", function () { summarizeDoc(name); });
                 item.appendChild(nameSpan);
                 item.appendChild(btn);
                 docsList.appendChild(item);
@@ -91,7 +93,7 @@ function summarizeDoc(filename) {
     fetch("/api/summarize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: filename }),
+        body: JSON.stringify({ filename: filename, conversation_id: currentConversationId }),
     })
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -108,7 +110,83 @@ function summarizeDoc(filename) {
         })
         .finally(function () {
             sendBtn.disabled = false;
+            loadConversations();
         });
+}
+
+function loadConversations() {
+    fetch("/api/conversations")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            conversationList.innerHTML = "";
+            data.conversations.forEach(function (conv) {
+                var item = document.createElement("div");
+                item.className = "conv-item" + (conv.id === currentConversationId ? " active" : "");
+
+                var textSpan = document.createElement("span");
+                textSpan.className = "conv-item-text";
+                var preview = conv.first_message || "New conversation";
+                if (preview.length > 40) preview = preview.substring(0, 40) + "...";
+                textSpan.textContent = preview;
+
+                var deleteBtn = document.createElement("button");
+                deleteBtn.className = "conv-delete";
+                deleteBtn.innerHTML = "&#128465;";
+                deleteBtn.title = "Delete";
+                deleteBtn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    deleteConversation(conv.id);
+                });
+
+                item.addEventListener("click", function () {
+                    loadConversation(conv.id);
+                });
+
+                item.appendChild(textSpan);
+                item.appendChild(deleteBtn);
+                conversationList.appendChild(item);
+            });
+        });
+}
+
+function loadConversation(convId) {
+    currentConversationId = convId;
+    chat.innerHTML = "";
+    addMessage("Welcome! Upload your legal documents (.txt, .pdf, or .docx) and I can summarize them or answer questions about their contents.", "assistant");
+
+    fetch("/api/conversations/" + convId)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            data.messages.forEach(function (msg) {
+                addMessage(msg.content, msg.role);
+            });
+            loadConversations();
+        });
+
+    if (window.innerWidth <= 768) {
+        sidebar.classList.remove("visible");
+    }
+}
+
+function deleteConversation(convId) {
+    fetch("/api/conversations/" + convId, { method: "DELETE" })
+        .then(function () {
+            if (currentConversationId === convId) {
+                currentConversationId = null;
+                clearChat();
+            }
+            loadConversations();
+        });
+}
+
+function startNewChat() {
+    currentConversationId = null;
+    clearChat();
+    loadConversations();
+    input.focus();
+    if (window.innerWidth <= 768) {
+        sidebar.classList.remove("visible");
+    }
 }
 
 uploadBtn.addEventListener("click", function () {
@@ -119,8 +197,9 @@ fileInput.addEventListener("change", function () {
     var file = fileInput.files[0];
     if (!file) return;
 
-    if (!file.name.endsWith(".txt")) {
-        addMessage("Only .txt files are supported. Please upload a text file.", "assistant");
+    var ext = file.name.split(".").pop().toLowerCase();
+    if (["txt", "pdf", "docx", "doc"].indexOf(ext) === -1) {
+        addMessage("Unsupported file type. Please upload .txt, .pdf, or .docx files.", "assistant");
         fileInput.value = "";
         return;
     }
@@ -169,9 +248,19 @@ closeDocs.addEventListener("click", function () {
     docsPanel.style.display = "none";
 });
 
+newChatBtn.addEventListener("click", startNewChat);
+
+menuBtn.addEventListener("click", function () {
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle("visible");
+    } else {
+        sidebar.classList.toggle("hidden");
+    }
+});
+
 form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    const query = input.value.trim();
+    var query = input.value.trim();
     if (!query) return;
 
     addMessage(query, "user");
@@ -180,19 +269,24 @@ form.addEventListener("submit", async function (e) {
     addTypingIndicator();
 
     try {
-        const res = await fetch("/api/query", {
+        var res = await fetch("/api/query", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: query }),
+            body: JSON.stringify({ query: query, conversation_id: currentConversationId }),
         });
-        const data = await res.json();
+        var data = await res.json();
         removeTypingIndicator();
+
+        if (data.conversation_id) {
+            currentConversationId = data.conversation_id;
+        }
 
         if (data.error) {
             addMessage("Error: " + data.error, "assistant");
         } else {
             addMessage(data.answer, "assistant");
         }
+        loadConversations();
     } catch (err) {
         removeTypingIndicator();
         addMessage("Something went wrong. Please try again.", "assistant");
@@ -203,3 +297,4 @@ form.addEventListener("submit", async function (e) {
 });
 
 refreshDocInfo();
+loadConversations();

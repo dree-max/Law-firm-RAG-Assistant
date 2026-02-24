@@ -25,7 +25,7 @@ class LawRAG:
         count = 0
         for fpath in files:
             try:
-                with open(fpath, "r", encoding="utf-8") as f:
+                with open(fpath, "r", encoding="utf-8", errors="replace") as f:
                     content = f.read()
                     filename = os.path.basename(fpath)
                     self.full_documents[filename] = content
@@ -67,7 +67,7 @@ class LawRAG:
         scores.sort(key=lambda x: x[0], reverse=True)
         return [item[1] for item in scores[:top_k]]
 
-    def answer(self, query):
+    def answer(self, query, conversation_history=None):
         results = self.retrieve(query)
         if not results:
             return "I couldn't find any relevant legal documents matching your query."
@@ -82,19 +82,27 @@ class LawRAG:
                 fallback += f"\n--- Source: {doc['source']} ---\n{doc['content']}\n"
             return fallback
 
+        messages = [
+            {
+                "role": "system",
+                "content": "You are Ralph, a legal document assistant. Answer the user's question based ONLY on the provided document excerpts. Be precise, cite the source document names, and note if the documents don't fully address the question. Use clear, professional language. You have access to the conversation history to maintain context."
+            }
+        ]
+
+        if conversation_history:
+            recent = conversation_history[-10:]
+            for msg in recent:
+                messages.append({"role": msg["role"], "content": msg["content"]})
+
+        messages.append({
+            "role": "user",
+            "content": f"Based on the following legal document excerpts, answer this question: {query}\n\nDocument excerpts:{context}"
+        })
+
         try:
             response = client.chat.completions.create(
                 model="gpt-4o",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are Ralph, a legal document assistant. Answer the user's question based ONLY on the provided document excerpts. Be precise, cite the source document names, and note if the documents don't fully address the question. Use clear, professional language."
-                    },
-                    {
-                        "role": "user",
-                        "content": f"Based on the following legal document excerpts, answer this question: {query}\n\nDocument excerpts:{context}"
-                    }
-                ],
+                messages=messages,
                 max_tokens=1024,
             )
             return response.choices[0].message.content

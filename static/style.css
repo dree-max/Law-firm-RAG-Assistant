@@ -9,58 +9,182 @@ body {
     background: #0f1117;
     color: #e0e0e0;
     height: 100vh;
+    overflow: hidden;
+}
+
+.layout {
     display: flex;
-    justify-content: center;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    background: #0a0b10;
+    border-right: 1px solid #1e2030;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.sidebar.hidden {
+    transform: translateX(-100%);
+    position: absolute;
+    z-index: 10;
+    height: 100vh;
+}
+
+.sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid #1e2030;
+}
+
+.new-chat-btn {
+    width: 100%;
+    padding: 10px;
+    background: #4a6cf7;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.new-chat-btn:hover {
+    background: #5a7cff;
+}
+
+.conversation-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.conv-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.conv-item:hover {
+    background: #1e2030;
+    color: #d0d0d0;
+}
+
+.conv-item.active {
+    background: #1e2030;
+    color: #fff;
+}
+
+.conv-item-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 8px;
+}
+
+.conv-delete {
+    background: none;
+    border: none;
+    color: #555;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.conv-item:hover .conv-delete {
+    opacity: 1;
+}
+
+.conv-delete:hover {
+    color: #ff6b6b;
+    background: #2e1a1a;
 }
 
 .app {
-    width: 100%;
-    max-width: 800px;
+    flex: 1;
     display: flex;
     flex-direction: column;
     height: 100vh;
     padding: 0 16px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
 }
 
 header {
     text-align: center;
-    padding: 20px 0 12px;
+    padding: 16px 0 10px;
     border-bottom: 1px solid #1e2030;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.menu-btn {
+    position: absolute;
+    left: 0;
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.menu-btn:hover {
+    color: #fff;
 }
 
 .logo {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 10px;
 }
 
 .logo-icon {
-    font-size: 28px;
+    font-size: 24px;
     color: #6c8cff;
 }
 
 h1 {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 700;
     color: #ffffff;
 }
 
 .subtitle {
-    font-size: 14px;
+    font-size: 13px;
     color: #888;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 .toolbar {
     display: flex;
     gap: 8px;
-    padding: 12px 0;
+    padding: 10px 0;
     border-bottom: 1px solid #1e2030;
 }
 
 .toolbar-btn {
-    padding: 8px 16px;
+    padding: 7px 14px;
     background: #1e2030;
     color: #b0b8d0;
     border: 1px solid #2a2e40;
@@ -80,8 +204,8 @@ h1 {
     background: #181a24;
     border: 1px solid #2a2e40;
     border-radius: 10px;
-    margin-top: 10px;
-    max-height: 200px;
+    margin-top: 8px;
+    max-height: 180px;
     overflow-y: auto;
 }
 
@@ -149,10 +273,10 @@ h1 {
 .chat-container {
     flex: 1;
     overflow-y: auto;
-    padding: 20px 0;
+    padding: 16px 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
 }
 
 .message {
@@ -197,7 +321,7 @@ h1 {
 .input-area {
     display: flex;
     gap: 10px;
-    padding: 16px 0;
+    padding: 14px 0;
     border-top: 1px solid #1e2030;
 }
 
@@ -245,7 +369,7 @@ h1 {
 
 .footer {
     text-align: center;
-    padding: 8px 0 16px;
+    padding: 6px 0 12px;
     font-size: 12px;
     color: #555;
 }
@@ -272,44 +396,33 @@ h1 {
     40% { transform: scale(1); }
 }
 
-.upload-status {
-    padding: 8px 14px;
-    margin-top: 8px;
-    border-radius: 8px;
-    font-size: 13px;
-    animation: fadeIn 0.3s ease;
+.chat-container::-webkit-scrollbar,
+.documents-panel::-webkit-scrollbar,
+.conversation-list::-webkit-scrollbar {
+    width: 5px;
 }
 
-.upload-status.success {
-    background: #1a2e1a;
-    color: #6ecf6e;
-    border: 1px solid #2a4a2a;
-}
-
-.upload-status.error {
-    background: #2e1a1a;
-    color: #cf6e6e;
-    border: 1px solid #4a2a2a;
-}
-
-.chat-container::-webkit-scrollbar {
-    width: 6px;
-}
-
-.chat-container::-webkit-scrollbar-track {
+.chat-container::-webkit-scrollbar-track,
+.documents-panel::-webkit-scrollbar-track,
+.conversation-list::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.chat-container::-webkit-scrollbar-thumb {
+.chat-container::-webkit-scrollbar-thumb,
+.documents-panel::-webkit-scrollbar-thumb,
+.conversation-list::-webkit-scrollbar-thumb {
     background: #2a2e40;
     border-radius: 3px;
 }
 
-.documents-panel::-webkit-scrollbar {
-    width: 4px;
-}
-
-.documents-panel::-webkit-scrollbar-thumb {
-    background: #2a2e40;
-    border-radius: 2px;
+@media (max-width: 768px) {
+    .sidebar {
+        position: absolute;
+        z-index: 10;
+        height: 100vh;
+        transform: translateX(-100%);
+    }
+    .sidebar.visible {
+        transform: translateX(0);
+    }
 }
